@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#B01C1B1F"
-    android:padding="16dp">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:text="Loading..."
-        android:textColor="#99FFFFFF"
-        android:textSize="14sp" />
-</FrameLayout>
+    android:background="@drawable/widget_background"
+    android:gravity="center"
+    android:text="@string/widget_loading"
+    android:textColor="@color/widget_text_secondary"
+    android:textSize="13sp" />

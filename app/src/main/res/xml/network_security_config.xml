@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    CodexBar on a computer is reached by plain HTTP through Tailscale, which encrypts it. Its address
+    is a number this file cannot describe as a range, so plain HTTP has to be allowed in general.
+    The code narrows it down again: TailnetGuard lets nothing out unencrypted except to a Tailscale
+    address over a connected tailnet, and the client for the services accepts TLS only.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">anthropic.com</domain>
+        <domain includeSubdomains="true">claude.com</domain>
+        <domain includeSubdomains="true">openai.com</domain>
+        <domain includeSubdomains="true">chatgpt.com</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">openrouter.ai</domain>
+        <domain includeSubdomains="true">z.ai</domain>
+        <domain includeSubdomains="true">bigmodel.cn</domain>
+        <domain includeSubdomains="true">kimi.com</domain>
+        <domain includeSubdomains="true">kimi.ai</domain>
+        <domain includeSubdomains="true">minimax.io</domain>
+        <domain includeSubdomains="true">minimax.cn</domain>
+        <domain includeSubdomains="true">minimaxi.com</domain>
+        <domain includeSubdomains="true">opencode.ai</domain>
+        <domain includeSubdomains="true">ollama.com</domain>
+        <domain includeSubdomains="true">synthetic.new</domain>
+        <domain includeSubdomains="true">elevenlabs.io</domain>
+        <domain includeSubdomains="true">deepseek.com</domain>
+        <domain includeSubdomains="true">moonshot.ai</domain>
+        <domain includeSubdomains="true">moonshot.cn</domain>
+        <domain includeSubdomains="true">poe.com</domain>
+        <domain includeSubdomains="true">venice.ai</domain>
+    </domain-config>
+</network-security-config>

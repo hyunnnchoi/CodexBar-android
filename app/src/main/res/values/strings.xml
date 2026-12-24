@@ -1,6 +1,194 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="app_name">CodexBar</string>
-    <string name="tile_label">CodexBar</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">CodexBar</string>
+    <string name="tile_label" translatable="false">CodexBar</string>
     <string name="widget_description">Monitor AI service quota usage at a glance</string>
+
+    <!-- Readings -->
+    <string name="percent_left">%1$s left</string>
+    <string name="value_unknown">—</string>
+    <string name="window_was_reset">Reset</string>
+    <string name="window_session">Session</string>
+    <string name="window_daily">Daily</string>
+    <string name="window_weekly">Weekly</string>
+    <string name="window_monthly">Monthly</string>
+    <string name="window_credits">Credits</string>
+    <string name="window_key_limit">Key limit</string>
+    <string name="window_premium_requests">Premium requests</string>
+    <string name="window_routines">Daily routines</string>
+    <string name="resets_in">Resets in %1$s</string>
+    <string name="duration_days_hours">%1$dd %2$dh</string>
+    <string name="duration_days">%1$dd</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="duration_hours">%1$dh</string>
+    <string name="duration_minutes">%1$dm</string>
+    <string name="updated_just_now">Updated just now</string>
+    <string name="updated_minutes_ago">Updated %1$d min ago</string>
+    <string name="updated_hours_ago">Updated %1$d h ago</string>
+    <string name="updated_days_ago">Updated %1$d d ago</string>
+    <string name="updated_at">Updated %1$s</string>
+    <string name="resets_at">Resets %1$s</string>
+    <string name="amount_balance">Balance</string>
+    <string name="amount_extra_usage">Extra usage</string>
+    <string name="amount_spend_month">Used this month</string>
+    <string name="amount_key_today">This key, today</string>
+    <string name="amount_key_month">This key, this month</string>
+    <string name="amount_estimate_today">Estimated cost today</string>
+    <string name="amount_estimate_30_days">Estimated cost, last 30 days</string>
+    <string name="unit_credits">%1$s credits</string>
+    <string name="unit_points">%1$s points</string>
+
+    <!-- Errors -->
+    <string name="error_network">No connection to the service</string>
+    <string name="error_sign_in">Login no longer valid. Enter it again in Settings.</string>
+    <string name="error_key_refused">The service refused this key</string>
+    <string name="error_shared_login_expired">Access token expired. The app does not renew a login that a computer also uses. Paste a new one or sync from your computer.</string>
+    <string name="error_missing_permission">This key may not read usage</string>
+    <string name="error_rate_limited">Too many requests. Trying again later.</string>
+    <string name="error_rate_limited_until">Too many requests. Trying again after %1$s.</string>
+    <string name="error_server">The service has a problem</string>
+    <string name="error_unexpected_response">Unexpected response</string>
+    <string name="error_no_plan">This account has no plan that reports usage</string>
+    <string name="error_gemini_ended">Google ended Gemini CLI quota for personal accounts in June 2026. Sync Antigravity from your computer instead.</string>
+    <string name="error_reported">CodexBar on your computer reported a problem</string>
+    <string name="error_storage">The phone\'s secure storage is not working. Restart the phone. If that does not help, delete all logins in the settings and enter them again.</string>
+    <string name="error_storage_full">The phone\'s storage is full. Free up some space and try again.</string>
+    <string name="error_desktop_not_configured">No computer connected</string>
+    <string name="error_desktop_unreachable">Your computer does not answer. It may be asleep, or CodexBar\'s HTTP server is not running (see the setup steps).</string>
+    <string name="error_tailscale_off">Tailscale is not connected on this phone</string>
+    <string name="error_desktop_unauthorized">The computer refused the server token</string>
+    <string name="error_desktop_host_rejected">CodexBar refused this host name. Use the computer\'s Tailscale IP address.</string>
+    <string name="error_desktop_not_found">No usage snapshot at this address. Update CodexBar on your computer and check the port.</string>
+    <string name="error_desktop_wrong_address">This address does not lead to a computer in your tailnet. Use the computer\'s Tailscale IP.</string>
+    <string name="error_desktop_no_https">No secure connection at this address. For CodexBar\'s own server use http:// and the computer\'s Tailscale IP.</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title" translatable="false">CodexBar</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="source_phone">This phone</string>
+    <string name="source_desktop">My computer</string>
+    <string name="summary_title">Closest to its limit</string>
+    <string name="empty_phone_title">No services yet</string>
+    <string name="empty_phone_text">Sync everything CodexBar on your computer already knows, or add single services with a key or login.</string>
+    <string name="empty_phone_action">Set up</string>
+    <string name="empty_desktop_title">No usage reported</string>
+    <string name="empty_desktop_text">CodexBar on your computer answered, but no service is enabled there.</string>
+    <string name="pace_legend">The mark on a bar is the time left until the reset. A bar that reaches past it lasts at the current pace.</string>
+    <string name="accounts_more">Accounts</string>
+    <string name="account_active">Active</string>
+    <string name="no_reading_yet">No reading yet</string>
+    <string name="no_limit_reported">No limit reported</string>
+    <string name="stale_since">Showing the last reading</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="section_source">Get usage from</string>
+    <string name="source_phone_text">The phone asks each service itself with the logins below.</string>
+    <string name="source_desktop_text">CodexBar on your computer measures, and the phone reads the result over Tailscale. It needs no service login on the phone and shows every service CodexBar supports.</string>
+    <string name="desktop_connected_to">Connected to %1$s</string>
+    <string name="desktop_not_connected">Not connected yet. The source changes once the connection works.</string>
+    <string name="desktop_address">Address</string>
+    <string name="desktop_address_hint" translatable="false">http://100.x.y.z:8080</string>
+    <string name="desktop_token">Server token</string>
+    <string name="desktop_token_saved">Leave empty to keep the saved token</string>
+    <string name="desktop_token_needed">This is a different address. Enter the server token as well.</string>
+    <string name="desktop_connect">Check and connect</string>
+    <string name="desktop_disconnect">Disconnect</string>
+    <plurals name="desktop_ok">
+        <item quantity="one">Connected. CodexBar %1$s, %2$d service.</item>
+        <item quantity="other">Connected. CodexBar %1$s, %2$d services.</item>
+    </plurals>
+    <string name="desktop_help_title">How to set up the computer</string>
+    <string name="desktop_help_steps" tools:ignore="TypographyDashes">1. Install Tailscale on the computer and this phone and sign in to the same tailnet.\n2. On a Mac, update CodexBar to 0.77 or later and open Settings › Advanced › HTTP server.\n3. Set the bind address to the Mac\'s Tailscale IP (100.x.y.z), keep port 8080 and generate a server token.\n4. Allow unencrypted HTTP outside this Mac, enable the server and press Apply. Tailscale encrypts the connection.\n5. Enter the address and token here.\n\nTailscale has to be connected before CodexBar starts. If the server status is not “Running” after a restart, press Apply again.\n\nOn Linux or without the app: codexbar serve --host &lt;Tailscale IP&gt; --allow-plain-http, with the token in CODEXBAR_DASHBOARD_TOKEN.</string>
+    <string name="address_malformed">This is not a valid address</string>
+    <string name="address_points_to_phone">This address means the phone itself. Use the computer\'s Tailscale IP.</string>
+    <string name="address_not_encrypted">Plain HTTP is allowed only for Tailscale addresses (100.64–100.127.x.y or *.ts.net). Use one of those or HTTPS.</string>
+    <string name="section_services">Services on this phone</string>
+    <string name="services_unused_in_desktop_mode">Not used while usage comes from your computer. Logins stored here stay until you remove them.</string>
+    <string name="service_connected">Connected</string>
+    <string name="service_not_connected">Not connected</string>
+    <string name="service_save">Check and save</string>
+    <string name="service_remove">Remove</string>
+    <string name="service_saved">Saved. It works.</string>
+    <string name="service_saved_unchecked">Saved, but it could not be checked: %1$s</string>
+    <string name="service_open_key_page">Get a key</string>
+    <string name="field_api_key">API key</string>
+    <string name="field_token">Token</string>
+    <string name="field_refresh_token">Refresh token</string>
+    <string name="field_optional">Optional</string>
+    <string name="field_client_id" translatable="false">OAuth client ID</string>
+    <string name="field_client_secret" translatable="false">OAuth client secret</string>
+    <string name="field_region">Region</string>
+    <string name="region_global">International</string>
+    <string name="region_china">China</string>
+    <string name="field_show">Show</string>
+    <string name="field_hide">Hide</string>
+    <string name="input_missing">Fill in the required fields</string>
+    <string name="input_json_unusable">No login found in this JSON</string>
+    <string name="claude_help">Paste the access token of Claude Code, or its whole credentials JSON. It works for a few hours. For lasting access, sync from your computer.</string>
+    <string name="phone_only">Only this phone uses this login</string>
+    <string name="phone_only_text">Lets the app renew it. Each refresh token works once: if a computer uses the same login, one of the two gets signed out.</string>
+    <string name="codex_help">Paste the contents of ~/.codex/auth.json. It works for several days. For lasting access, make a login just for the phone, paste ~/.codex-phone/auth.json and turn on “Only this phone uses this login”: mkdir -p ~/.codex-phone &amp;&amp; CODEX_HOME=~/.codex-phone codex login</string>
+    <string name="codex_json_field">Access token or auth.json</string>
+    <string name="claude_json_field">Access token or credentials JSON</string>
+    <string name="gemini_help">Works for Code Assist Standard, Enterprise and Workspace accounts only. Google ended it for personal accounts in June 2026. Paste ~/.gemini/oauth_creds.json and Gemini CLI\'s OAuth client.</string>
+    <string name="gemini_json_field" translatable="false">oauth_creds.json</string>
+    <string name="copilot_help">Paste a GitHub token. With the GitHub CLI signed in, gh auth token prints one. GitHub does not document this interface, so it may stop working.</string>
+    <string name="ollama_help">For Ollama\'s cloud plan, not for a server of your own.</string>
+    <string name="kimi_help">Needs a key from the Kimi Code console. Moonshot platform keys do not work here.</string>
+    <string name="moonshot_help">Balance of the Kimi Open Platform. Kimi Code keys do not work here.</string>
+    <string name="elevenlabs_help">A restricted key needs the user_read permission.</string>
+    <string name="minimax_help">Needs the key of a coding or token plan. Pay-as-you-go keys report no quota.</string>
+    <string name="venice_help">Admin keys show the exact balance; inference keys work too.</string>
+    <string name="section_refresh">Background refresh</string>
+    <string name="refresh_interval">Every</string>
+    <string name="refresh_manual">Manual</string>
+    <string name="refresh_minutes">%1$d min</string>
+    <string name="refresh_hours">%1$d h</string>
+    <string name="refresh_note">Android decides the exact moment. The app also refreshes when you open it and right after a limit resets.</string>
+    <string name="refresh_manual_note">Refreshes only when you open the app or tap refresh.</string>
+    <string name="battery_title">Battery optimization</string>
+    <string name="battery_restricted">Android may delay refreshes. Tap to exempt the app.</string>
+    <string name="battery_exempt">The app is exempt</string>
+    <string name="section_notifications">Notifications</string>
+    <string name="notify_status">Usage in the notification shade</string>
+    <string name="notify_low">Running low</string>
+    <string name="notify_low_text" formatted="false">When 80% and 100% of a limit are used</string>
+    <string name="notify_reset">Available again</string>
+    <string name="notify_reset_text">When a limit that was running low resets</string>
+    <string name="notify_permission">Notifications are blocked. Tap to allow them.</string>
+    <string name="delete_all">Delete all logins</string>
+    <string name="delete_all_text">Removes every login and the computer connection from this phone. Other settings stay.</string>
+    <string name="delete_all_confirm">Delete</string>
+    <string name="version">Version %1$s</string>
+
+    <!-- Notifications -->
+    <string name="channel_status">Usage</string>
+    <string name="channel_status_description">Shows how much is left of each service</string>
+    <string name="channel_alerts">Limit alerts</string>
+    <string name="channel_alerts_description">Tells when a limit runs low or becomes available again</string>
+    <string name="alert_low_title">%1$s: %2$s</string>
+    <string name="alert_low_text">%1$s limit is running low</string>
+    <string name="alert_used_up_title">%1$s limit used up</string>
+    <string name="alert_available_title">%1$s is available again</string>
+    <string name="alert_available_text">%1$s limit was reset, %2$s</string>
+
+    <!-- Widget and tile -->
+    <string name="widget_loading">Loading…</string>
+    <string name="widget_empty">Open the app to add a service</string>
+    <string name="widget_refresh">Refresh</string>
+    <string name="widget_config_title">Choose services</string>
+    <string name="widget_config_all">All services</string>
+    <string name="widget_config_all_text">Including ones you add later</string>
+    <string name="widget_config_confirm">Done</string>
+    <string name="tile_setup">Tap to set up</string>
+    <string name="tile_no_data">No data yet</string>
+    <string name="preview_first" translatable="false">Claude</string>
+    <string name="preview_second" translatable="false">Codex</string>
+    <string name="preview_first_left" formatted="false">72% left</string>
+    <string name="preview_first_weekly_left" formatted="false">41% left</string>
+    <string name="preview_second_left" formatted="false">88% left</string>
 </resources>

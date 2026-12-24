@@ -3,17 +3,16 @@ package com.codexbar.android.core.notification
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.work.OneTimeWorkRequestBuilder
-import androidx.work.WorkManager
-import com.codexbar.android.core.workmanager.QuotaRefreshWorker
+import com.codexbar.android.core.refresh.RefreshScheduler
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+/** The refresh button of the notification. */
+@AndroidEntryPoint
 class RefreshReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent?) {
-        if (intent?.action == QuotaNotificationService.ACTION_REFRESH) {
-            val request = OneTimeWorkRequestBuilder<QuotaRefreshWorker>()
-                .addTag("quota_refresh_manual")
-                .build()
-            WorkManager.getInstance(context).enqueue(request)
-        }
-    }
+
+    @Inject
+    lateinit var scheduler: RefreshScheduler
+
+    override fun onReceive(context: Context, intent: Intent?) = scheduler.refreshNow()
 }

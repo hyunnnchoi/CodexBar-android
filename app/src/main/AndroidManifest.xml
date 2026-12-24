@@ -2,46 +2,37 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- To see whether Tailscale is connected before a request leaves the phone -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
+    <!-- Backups are off: the key that decrypts the logins never leaves this phone. -->
     <application
         android:name=".CodexBarApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.CodexBar"
         tools:targetApi="35">
 
-        <!-- Main Activity -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.CodexBar">
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-
-            <!-- Deep links -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="codexbar" android:host="dashboard" />
-                <data android:scheme="codexbar" android:host="settings" />
-            </intent-filter>
         </activity>
 
-        <!-- Quick Settings Tile -->
         <service
             android:name=".core.tile.QuotaTileService"
             android:exported="true"
@@ -53,29 +44,23 @@
             </intent-filter>
         </service>
 
-        <!-- Notification Refresh Receiver -->
+        <!-- Refresh button of the notification -->
         <receiver
             android:name=".core.notification.RefreshReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.codexbar.android.ACTION_REFRESH" />
-            </intent-filter>
-        </receiver>
+            android:exported="false" />
 
-        <!-- Widget Configuration Activity -->
         <activity
             android:name=".core.widget.WidgetConfigurationActivity"
-            android:exported="true"
-            android:theme="@style/Theme.CodexBar">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
 
-        <!-- Home Screen Widget -->
         <receiver
             android:name=".core.widget.QuotaWidgetReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:label="@string/app_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -84,24 +69,16 @@
                 android:resource="@xml/quota_widget_info" />
         </receiver>
 
-        <!-- Boot Receiver -->
-        <receiver
-            android:name=".core.workmanager.BootReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-            </intent-filter>
-        </receiver>
-
-        <!-- WorkManager Initializer via App Startup -->
+        <!-- CodexBarApplication configures WorkManager; its own initializer would run first and win. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"
             android:exported="false"
             tools:node="merge">
             <meta-data
-                android:name="com.codexbar.android.core.workmanager.WorkManagerInitializer"
-                android:value="androidx.startup" />
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
         </provider>
 
     </application>

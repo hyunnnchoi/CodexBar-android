@@ -1,139 +1,52 @@
 package com.codexbar.android.core.workmanager
 
-import android.content.ComponentName
 import android.content.Context
-import android.service.quicksettings.TileService
+import android.util.Log
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
-import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
-import com.codexbar.android.core.domain.model.AiService
-import com.codexbar.android.core.domain.model.QuotaInfo
-import com.codexbar.android.core.domain.model.Result
-import com.codexbar.android.core.domain.repository.QuotaRepository
-import com.codexbar.android.core.notification.QuotaNotificationService
-import com.codexbar.android.core.security.EncryptedPrefsManager
-import com.codexbar.android.core.tile.QuotaTileService
-import com.codexbar.android.core.widget.QuotaGlanceWidget
-import com.codexbar.android.core.widget.QuotaWidgetReceiver
-import com.codexbar.android.core.widget.WidgetPrefsManager
-import com.codexbar.android.di.ClaudeRepository
-import com.codexbar.android.di.CodexRepository
-import com.codexbar.android.di.GeminiRepository
+import com.codexbar.android.core.domain.model.UsageError.Kind
+import com.codexbar.android.core.domain.model.UsageSnapshot
+import com.codexbar.android.core.refresh.QuotaRefresher
+import com.codexbar.android.core.refresh.RefreshTrigger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
-import androidx.glance.appwidget.GlanceAppWidgetManager
-import androidx.glance.appwidget.updateAll
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
-import java.time.Instant
+import kotlinx.coroutines.CancellationException
 
 @HiltWorker
 class QuotaRefreshWorker @AssistedInject constructor(
     @Assisted context: Context,
-    @Assisted workerParams: WorkerParameters,
-    @ClaudeRepository private val claudeRepository: QuotaRepository,
-    @CodexRepository private val codexRepository: QuotaRepository,
-    @GeminiRepository private val geminiRepository: QuotaRepository,
-    private val prefsManager: EncryptedPrefsManager,
-    private val notificationService: QuotaNotificationService,
-    private val widgetPrefsManager: WidgetPrefsManager
-) : CoroutineWorker(context, workerParams) {
+    @Assisted params: WorkerParameters,
+    private val refresher: QuotaRefresher
+) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result {
-        val repos = buildList {
-            if (prefsManager.hasCredential(AiService.CLAUDE)) add(AiService.CLAUDE to claudeRepository)
-            if (prefsManager.hasCredential(AiService.CODEX)) add(AiService.CODEX to codexRepository)
-            if (prefsManager.hasCredential(AiService.GEMINI)) add(AiService.GEMINI to geminiRepository)
+        val trigger = inputData.getString(KEY_TRIGGER)?.let(RefreshTrigger::valueOf) ?: RefreshTrigger.BACKGROUND
+        val snapshot = try {
+            refresher.refresh(trigger)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // An exception would end periodic work for good, so it counts as "nothing new this time".
+            Log.w(TAG, "Refresh failed", e)
+            return Result.success()
         }
-
-        if (repos.isEmpty()) return Result.success()
-
-        return try {
-            val quotas = coroutineScope {
-                repos.map { (_, repo) ->
-                    async { repo.fetchQuota() }
-                }.awaitAll()
-            }
-
-            val successfulQuotas = quotas.mapNotNull { result ->
-                when (result) {
-                    is com.codexbar.android.core.domain.model.Result.Success -> result.value
-                    is com.codexbar.android.core.domain.model.Result.Failure -> null
-                }
-            }
-
-            if (successfulQuotas.isNotEmpty()) {
-                // Cache quota data for widgets
-                cacheQuotaData(successfulQuotas)
-
-                if (prefsManager.isNotificationsEnabled()) {
-                    notificationService.showQuotaNotification(successfulQuotas)
-                    checkForResets(successfulQuotas)
-                }
-
-                // Update all widgets
-                QuotaGlanceWidget().updateAll(applicationContext)
-            }
-
-            // Request tile update
-            TileService.requestListeningState(
-                applicationContext,
-                ComponentName(applicationContext, QuotaTileService::class.java)
-            )
-
-            if (successfulQuotas.isEmpty()) {
-                Result.retry()
-            } else {
-                Result.success()
-            }
-        } catch (_: Exception) {
-            Result.retry()
-        }
+        // While a retry is pending, WorkManager would ignore the next tap on "refresh".
+        val mayRetry = trigger != RefreshTrigger.MANUAL && runAttemptCount < MAX_RETRIES
+        return if (mayRetry && isWorthRetrying(snapshot)) Result.retry() else Result.success()
     }
 
-    private fun cacheQuotaData(quotas: List<QuotaInfo>) {
-        for (quota in quotas) {
-            val windows = quota.windows.map { window ->
-                Triple(
-                    window.label,
-                    window.utilization,
-                    window.resetsAt?.epochSecond
-                )
-            }
-            widgetPrefsManager.cacheAllQuotaData(quota.service, windows)
-            widgetPrefsManager.cacheTier(quota.service, quota.tier)
+    companion object {
+        const val KEY_TRIGGER = "trigger"
+        private const val MAX_RETRIES = 2
+        private const val TAG = "QuotaRefreshWorker"
+        private val CONNECTION_PROBLEMS = setOf(Kind.NETWORK, Kind.SERVER, Kind.DESKTOP_UNREACHABLE, Kind.STORAGE)
+
+        /** Only when nothing got through. A refused login or a rate limit does not improve in a minute. */
+        internal fun isWorthRetrying(snapshot: UsageSnapshot): Boolean {
+            snapshot.sourceError?.let { return it.kind in CONNECTION_PROBLEMS }
+            return snapshot.providers.isNotEmpty() &&
+                snapshot.providers.all { it.error?.kind in CONNECTION_PROBLEMS }
         }
-    }
-
-    private fun checkForResets(quotas: List<QuotaInfo>) {
-        val now = Instant.now()
-        for (quota in quotas) {
-            val previousResetTimes = prefsManager.loadResetTimes(quota.service)
-
-            // Detect resets: previous resetsAt was in the future, now it's in the past
-            for (window in quota.windows) {
-                val previousResetAt = previousResetTimes[window.label] ?: continue
-                if (previousResetAt.isBefore(now) && window.resetsAt != null && window.resetsAt.isAfter(now)) {
-                    notificationService.showResetNotification(quota.service, window.label)
-                }
-            }
-
-            // Save current reset times for next comparison
-            prefsManager.saveResetTimes(
-                quota.service,
-                quota.windows.map { it.label to it.resetsAt }
-            )
-        }
-    }
-
-    override suspend fun getForegroundInfo(): ForegroundInfo {
-        val notification = android.app.Notification.Builder(applicationContext, QuotaNotificationService.CHANNEL_ID)
-            .setContentTitle("Refreshing quota data...")
-            .setSmallIcon(android.R.drawable.ic_popup_sync)
-            .build()
-
-        return ForegroundInfo(QuotaNotificationService.NOTIFICATION_ID + 1, notification)
     }
 }
