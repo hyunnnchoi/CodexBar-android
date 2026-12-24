@@ -1,131 +1,143 @@
-> **⚠️ Known Issue:** Claude's refresh token is consistently failing to renew. Investigating workarounds.
-
 # CodexBar for Android
 
-> Android port of [**CodexBar**](https://github.com/steipete/CodexBar) by [@steipete](https://github.com/steipete) — the macOS menu bar app for monitoring AI service quotas.
+> Android port of [**CodexBar**](https://github.com/steipete/CodexBar) by [@steipete](https://github.com/steipete), the macOS menu bar app that shows how much of your AI plans is left.
 
-Monitor your AI service quotas from your Android device. Track remaining usage for Claude, Codex (ChatGPT), and Gemini in one place.
+See what is left of Claude, Codex, Copilot and other AI plans on your phone: in the app, a home screen widget, a Quick Settings tile and a notification.
 
 <p align="center">
-  <img src="docs/Screenshot_20260305_025201_CodexBar.jpg" width="320" alt="Dashboard" />
-  &nbsp;&nbsp;
-  <img src="docs/Screenshot_20260305_025207_CodexBar.jpg" width="320" alt="Settings" />
+  <img src="docs/screenshots/dashboard.png" width="240" alt="Dashboard" />
+  <img src="docs/screenshots/dashboard-dark.png" width="240" alt="Dashboard in dark mode" />
+  <img src="docs/screenshots/settings-desktop.png" width="240" alt="Connecting a computer" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/widget.png" width="280" alt="Home screen widget" />
 </p>
 
-## Features
+## Two ways to get your usage
 
-- Real-time quota monitoring for Claude, Codex, and Gemini (more services coming soon)
-- Animated gauge bars showing remaining usage percentage
-- Quick Settings tile for at-a-glance status
-- Background refresh with configurable intervals
-- Persistent notification with per-service breakdown
-- Push alert when quota resets (fully replenished)
-- Encrypted credential storage
-- Material 3 with Dynamic Color
+Choose one in **Settings › Get usage from**. The app never mixes the two and never switches by itself.
 
-## Download
+| | **My computer** (recommended) | **This phone** |
+|---|---|---|
+| Who asks the services | CodexBar on your Mac or Linux computer | The app |
+| Logins on the phone | None, only a token for your computer | One per service, encrypted |
+| Services | Everything CodexBar supports | The 16 listed below |
+| Needs | CodexBar and Tailscale running on the computer | Nothing else |
+| Claude | Keeps working | An access token lasts a few hours, [see below](#why-claude-and-codex-logins-expire) |
 
-Pre-built APKs are available on the [Releases](https://github.com/hyunnnchoi/codexbar-android/releases) page. 
+### My computer, over Tailscale
 
-I do **system software** for a living — I'm not smart enough to sneak viruses into an Android app. 
+The app reads the usage snapshot of CodexBar's own HTTP server. Nothing else has to be installed on the computer.
 
-No backend server — all tokens are processed and stored strictly on-device. 
+1. Install [Tailscale](https://tailscale.com/download) on the computer and the phone, signed in to the same tailnet.
+2. On a Mac, update CodexBar to **0.77 or later** and open **Settings › Advanced › HTTP server**:
+   - bind address: the Tailscale IP of the Mac, `100.x.y.z`
+   - port: `8080`
+   - server token: generate one and copy it
+   - turn on "Allow unencrypted HTTP outside this Mac" and the server, then press Apply
+3. In the app, open **Settings › Get usage from › My computer**, enter the address and the token, and tap **Check and connect**.
 
+Start Tailscale before CodexBar: the server cannot use the address while Tailscale is off. If the status under **HTTP server** is not "Running" after a restart, press Apply again.
 
-## Setup
-
-1. Install [OpenJDK 17](https://formulae.brew.sh/formula/openjdk@17) (or any JDK 17+)
-2. Clone and open in Android Studio
-3. Build and install the debug APK
-4. Open the app and go to **Settings** to enter your API tokens
-
-## Getting Your Tokens
-
-### Claude (Anthropic)
-
-Claude uses OAuth tokens from Claude Code CLI. Extract both tokens from macOS Keychain:
+On Linux, or without the Mac app, start the server from a terminal (CLI 0.48.1 or later):
 
 ```bash
-security find-generic-password -s "Claude Code-credentials" -w \
-  | python3 -c "
-import sys, json
-d = json.loads(sys.stdin.read())['claudeAiOauth']
-print('Access Token:', d['accessToken'])
-print('Refresh Token:', d['refreshToken'])
-"
+export CODEXBAR_DASHBOARD_TOKEN="$(openssl rand -hex 32)"; echo "$CODEXBAR_DASHBOARD_TOKEN"
+codexbar serve --host "$(tailscale ip -4)" --port 8080 --allow-plain-http
 ```
 
-Paste **both** tokens into the Claude fields in Settings. The refresh token is required — access tokens expire every 8 hours, and the app uses the refresh token to renew them automatically in the background.
+The connection is plain HTTP inside Tailscale's encrypted tunnel. The app sends the token without TLS only over a connection that goes from the phone's Tailscale address to another one. HTTPS addresses, for example through `tailscale serve`, work as well.
 
-### Codex (OpenAI / ChatGPT)
+### This phone
 
-If you have the [Codex CLI](https://github.com/openai/codex) installed and logged in, extract tokens from `~/.codex/auth.json`:
+Open a service in **Settings › Services on this phone**, paste its key and tap **Check and save**. A login that the service refuses is not stored.
 
-```bash
-# Access token
-cat ~/.codex/auth.json | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['tokens']['access_token'])"
+| Service | Login | Shows |
+|---|---|---|
+| Claude | Claude Code access token or credentials JSON | session, weekly and per-model limits, extra usage |
+| Codex | `~/.codex/auth.json` | session, weekly and Spark limits, credits |
+| Gemini | `~/.gemini/oauth_creds.json` and OAuth client | daily limits; Code Assist Standard, Enterprise and Workspace accounts only |
+| GitHub Copilot | GitHub token (`gh auth token`) | premium requests, chat |
+| OpenRouter | API key | balance, key limit, spending |
+| z.ai | API key | session, weekly, MCP tools |
+| Kimi Code | Kimi Code key | session, weekly, monthly |
+| MiniMax | coding or token plan key | session, weekly |
+| OpenCode Go | API key | session, weekly, monthly |
+| Ollama Cloud | API key | session, weekly or monthly allowance |
+| Synthetic | API key | weekly, search |
+| ElevenLabs | API key with `user_read` | credits |
+| DeepSeek, Moonshot, Poe, Venice | API key | balance |
 
-# Refresh token
-cat ~/.codex/auth.json | python3 -c "import sys,json; print(json.loads(sys.stdin.read())['tokens']['refresh_token'])"
-```
-
-Paste both into the Codex fields in Settings.
+Google ended Gemini CLI quota for personal, AI Pro and AI Ultra accounts on 18 June 2026. The app says so instead of asking for a new login.
 
 <details>
-<summary>Alternative: Extract from browser (if CLI is not installed)</summary>
+<summary>Where to find the Claude, Codex and Gemini logins</summary>
 
-1. Open [chatgpt.com](https://chatgpt.com) in your browser
-2. Open DevTools (F12) > Network tab
-3. Look for requests to `https://chatgpt.com/backend-api/`
-4. Copy the `Authorization: Bearer ...` token from request headers
+**Claude**, from the macOS keychain. On Linux it is `~/.claude/.credentials.json`.
+
+```bash
+security find-generic-password -s "Claude Code-credentials" -w | pbcopy
+```
+
+**Codex**
+
+```bash
+pbcopy < ~/.codex/auth.json
+```
+
+**Gemini**: the contents of `~/.gemini/oauth_creds.json`, plus `OAUTH_CLIENT_ID` and `OAUTH_CLIENT_SECRET` from the source of the installed Gemini CLI (`code_assist/oauth2.js`).
 
 </details>
 
-### Gemini (Google)
+#### Why Claude and Codex logins expire
 
-Gemini requires **4 values**: access token, refresh token, OAuth client ID, and OAuth client secret. The client ID/secret are needed because Gemini uses Google OAuth for token refresh.
+Claude and Codex use refresh tokens that work exactly once. A login copied from your computer is still in use there: when both sides renew it, one of them is signed out. The app therefore uses a copied access token until it expires and does not renew it. It then keeps showing the last reading, with its age.
 
-If you have the [Gemini CLI](https://github.com/google-gemini/gemini-cli) installed and logged in:
+For Codex you can give the phone a login of its own. Sign in to a separate folder, paste the resulting `~/.codex-phone/auth.json` and turn on **Only this phone uses this login**. The app then renews it.
 
 ```bash
-# 1. Access token
-python3 -c "import json; print(json.load(open('$HOME/.gemini/oauth_creds.json'))['access_token'])"
-
-# 2. Refresh token
-python3 -c "import json; print(json.load(open('$HOME/.gemini/oauth_creds.json'))['refresh_token'])"
-
-# 3. OAuth Client ID & Secret (from Gemini CLI source)
-oauth_js="$(dirname "$(which gemini)")/../lib/node_modules/@google/gemini-cli/node_modules/@google/gemini-cli-core/dist/src/code_assist/oauth2.js"
-python3 -c "
-import re, sys
-text = open('$oauth_js').read()
-cid = re.search(r\"OAUTH_CLIENT_ID\s*=\s*'([^']+)'\", text)
-sec = re.search(r\"OAUTH_CLIENT_SECRET\s*=\s*'([^']+)'\", text)
-print('Client ID:', cid.group(1) if cid else 'not found')
-print('Client Secret:', sec.group(1) if sec else 'not found')
-"
+mkdir -p ~/.codex-phone && CODEX_HOME=~/.codex-phone codex login
 ```
 
-Paste all four values into the Gemini fields in Settings.
+For Claude, use **My computer**.
+
+## Refreshing
+
+- In the background every 15, 30, 60 or 120 minutes, or only by hand. Android decides the exact moment; exempting the app from battery optimization makes it more punctual.
+- When you open the app, shortly after a limit resets, and whenever you pull down or tap refresh.
+- A service that fails keeps its last reading, shows its age and says what went wrong. A service that asks for a pause gets it.
+
+The mark on a bar is the time left until the reset. A bar that reaches past the mark lasts at your current pace.
+
+## Download
+
+Pre-built APKs are available on the [Releases](https://github.com/hyunnnchoi/codexbar-android/releases) page.
+
+I do **system software** for a living — I'm not smart enough to sneak viruses into an Android app.
+
+## Privacy
+
+There is no backend. Logins are stored encrypted on the phone, are never backed up and go only to the service they belong to. The debug build logs addresses and status codes, never tokens.
 
 ## Build
 
+Needs JDK 17 and the Android SDK (API 35).
+
 ```bash
-./gradlew assembleDebug
+./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest    # unit, screen and whole-app tests; no device needed
+./gradlew recordRoborazziDebug # the same, and writes pictures to app/build/outputs/roborazzi
 ```
 
-APK output: `app/build/outputs/apk/debug/app-debug.apk`
+How it fits together: `QuotaRefresher` is the only place that updates usage. It asks either `PhoneReader` (one `UsageFetcher` per service) or `DesktopReader`, stores one `UsageSnapshot`, and publishes it. Dashboard, widget, tile and notifications only read that snapshot.
 
-## Tech Stack
-
-- Kotlin 2.1.0, Jetpack Compose, Material 3
-- Hilt (DI), Retrofit2 + OkHttp (networking)
-- WorkManager (background sync), EncryptedSharedPreferences (security)
-- KSP, kotlinx.serialization
+To add a service, add an entry to `AiService`, write its `UsageFetcher`, and list it in `NetworkModule`.
 
 ## Acknowledgments
 
-Based on [CodexBar](https://github.com/steipete/CodexBar) by Peter Steinberger.
+Based on [CodexBar](https://github.com/steipete/CodexBar) by Peter Steinberger. The provider icons are converted from it ([MIT license](licenses/CodexBar-MIT.txt)). Names and logos belong to their owners, who are not affiliated with this app.
+
+The idea of reading usage from a computer over Tailscale comes from [codexbar-android-tailnet](https://github.com/simonsteiner/codexbar-android-tailnet), a fork of this app.
 
 ## License
 

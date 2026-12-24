@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-24T05:00:12Z",
+  "staleAfterSeconds": 180,
+  "host": {
+    "codexBarVersion": "0.88.2",
+    "refreshIntervalSeconds": 60,
+    "usageBarsShowUsed": false
+  },
+  "providers": [
+    {
+      "id": "codex",
+      "name": "Codex",
+      "enabled": true,
+      "display": {
+        "accentColor": "#49A3B0",
+        "sortKey": 0,
+        "priority": "normal"
+      },
+      "source": "oauth",
+      "status": null,
+      "identity": {
+        "accountEmail": "redacted@example.com",
+        "plan": "Pro"
+      },
+      "windows": [
+        {
+          "kind": "session",
+          "label": "Session",
+          "usedPercent": 28,
+          "remainingPercent": 72,
+          "resetAt": "2026-12-24T08:15:00Z"
+        },
+        {
+          "kind": "weekly",
+          "label": "Weekly",
+          "usedPercent": 59.5,
+          "remainingPercent": 40.5,
+          "resetAt": null
+        }
+      ],
+      "credits": {
+        "remaining": 112.4,
+        "unit": "credits"
+      },
+      "cost": null,
+      "error": {
+        "code": 1,
+        "message": "codex cost refresh timed out"
+      },
+      "updatedAt": "2026-12-24T05:00:09Z",
+      "accounts": [
+        {
+          "id": "codex-managed:9e122a52-b3db-4a7e-a7a7-c3b8fc9d01e9",
+          "label": "redacted@example.com — Work",
+          "active": true,
+          "identity": {
+            "accountEmail": "redacted@example.com",
+            "plan": "Plus"
+          },
+          "windows": [
+            {
+              "kind": "session",
+              "label": "Session",
+              "usedPercent": 40,
+              "remainingPercent": 60,
+              "resetAt": "2026-12-24T09:00:00Z"
+            }
+          ],
+          "pace": null,
+          "error": null,
+          "updatedAt": "2026-12-24T04:31:00Z"
+        }
+      ]
+    },
+    {
+      "id": "claude",
+      "name": "Claude",
+      "enabled": true,
+      "display": {
+        "accentColor": "#CC7C5E",
+        "sortKey": 10,
+        "priority": "normal"
+      },
+      "source": "oauth",
+      "status": null,
+      "identity": {
+        "accountEmail": "redacted@example.com",
+        "plan": "Max"
+      },
+      "windows": [
+        {
+          "kind": "session",
+          "label": "Session",
+          "usedPercent": 20,
+          "remainingPercent": 80,
+          "resetAt": "2026-12-24T07:00:00Z"
+        },
+        {
+          "kind": "weekly",
+          "label": "Weekly",
+          "usedPercent": 61,
+          "remainingPercent": 39,
+          "resetAt": "2026-12-27T12:00:00Z"
+        }
+      ],
+      "credits": null,
+      "cost": {
+        "last30DaysIncompleteRequestCount": 3,
+        "todayUSD": null,
+        "last30DaysUSD": 204.9
+      },
+      "error": null,
+      "updatedAt": "2026-12-24T05:00:10Z",
+      "accounts": [
+        {
+          "id": "claude-swap:2",
+          "label": "redacted@personal.example",
+          "active": true,
+          "identity": {
+            "accountEmail": "redacted@personal.example",
+            "plan": null
+          },
+          "windows": [
+            {
+              "kind": "session",
+              "label": "Session",
+              "usedPercent": 40,
+              "remainingPercent": 60,
+              "resetAt": "2026-12-24T07:00:00Z"
+            },
+            {
+              "kind": "weekly",
+              "label": "Weekly",
+              "usedPercent": 60,
+              "remainingPercent": 40,
+              "resetAt": "2026-12-26T12:00:00Z"
+            },
+            {
+              "kind": "claude-weekly-scoped-fable",
+              "label": "Fable only",
+              "usedPercent": 33,
+              "remainingPercent": 67,
+              "resetAt": "2026-12-26T12:00:00Z"
+            }
+          ],
+          "pace": {
+            "primary": {
+              "stage": "ahead",
+              "deltaPercent": 20,
+              "expectedUsedPercent": 20,
+              "willLastToReset": true,
+              "summary": "20% in deficit | Expected 20% used | Lasts to reset"
+            },
+            "secondary": {
+              "stage": "ahead",
+              "deltaPercent": 31,
+              "expectedUsedPercent": 29,
+              "willLastToReset": false,
+              "etaSeconds": 144000,
+              "summary": "31% in deficit | Expected 29% used | Runs out in 1d 16h"
+            }
+          },
+          "error": null,
+          "updatedAt": "2026-12-24T05:00:10Z"
+        },
+        {
+          "id": "claude-swap:1",
+          "label": "redacted@example.com",
+          "active": false,
+          "identity": {
+            "accountEmail": "redacted@example.com",
+            "plan": null
+          },
+          "windows": [],
+          "pace": null,
+          "error": "Token expired. Switch to this account in claude-swap to refresh it.",
+          "updatedAt": null
+        }
+      ],
+      "warnings": [
+        "model-breakdown-unavailable"
+      ]
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "enabled": true,
+      "display": {
+        "accentColor": "#AB87EA",
+        "sortKey": 20,
+        "priority": "normal"
+      },
+      "source": "auto",
+      "status": null,
+      "identity": null,
+      "windows": [],
+      "credits": null,
+      "cost": null,
+      "error": {
+        "code": 1,
+        "message": "gemini usage timed out",
+        "kind": "provider"
+      },
+      "updatedAt": "2026-12-24T05:00:12Z"
+    },
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "enabled": true,
+      "display": {
+        "accentColor": "#60BA7E",
+        "sortKey": 30,
+        "priority": "normal"
+      },
+      "source": "local",
+      "status": null,
+      "identity": {
+        "accountEmail": null,
+        "plan": "Pro"
+      },
+      "windows": [
+        {
+          "kind": "antigravity-quota-summary-gemini-5h",
+          "label": "Gemini 5-hour",
+          "usedPercent": 12.5,
+          "remainingPercent": 87.5,
+          "resetAt": "2026-12-24T09:30:00Z"
+        },
+        {
+          "kind": "antigravity-quota-summary-gemini-weekly",
+          "label": "Gemini weekly",
+          "usedPercent": null,
+          "remainingPercent": null,
+          "resetAt": "2026-12-29T00:00:00Z"
+        },
+        {
+          "kind": "antigravity-quota-summary-3p-weekly",
+          "label": "Claude/GPT weekly",
+          "usedPercent": 0,
+          "remainingPercent": 100,
+          "resetAt": null,
+          "idle": true
+        }
+      ],
+      "credits": null,
+      "cost": null,
+      "error": null,
+      "updatedAt": "2026-12-24T05:00:08Z"
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "enabled": true,
+      "display": {
+        "accentColor": "#6467F2",
+        "sortKey": 40,
+        "priority": "normal"
+      },
+      "source": "api",
+      "status": null,
+      "identity": null,
+      "windows": [],
+      "credits": null,
+      "cost": {
+        "todayUSD": null,
+        "last30DaysUSD": 0
+      },
+      "error": null,
+      "updatedAt": "2026-12-24T05:00:07Z"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- For the widget picker only; the widget itself takes its colors from the system theme. -->
+<resources>
+    <color name="widget_surface">#FFF6F8F8</color>
+    <color name="widget_text">#FF181C1D</color>
+    <color name="widget_text_secondary">#FF50595B</color>
+    <color name="widget_track">#FFDDE4E5</color>
+    <color name="widget_bar">#FF1B6E3C</color>
+</resources>

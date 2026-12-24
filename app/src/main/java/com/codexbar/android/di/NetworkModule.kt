@@ -1,198 +1,114 @@
 package com.codexbar.android.di
 
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import android.content.Context
 import com.codexbar.android.BuildConfig
-import com.codexbar.android.core.domain.model.AiService
-import com.codexbar.android.core.network.RetryInterceptor
-import com.codexbar.android.core.network.claude.ClaudeApiService
-import com.codexbar.android.core.network.claude.ClaudeTokenRefreshService
-import com.codexbar.android.core.network.codex.CodexApiService
-import com.codexbar.android.core.network.codex.CodexTokenRefreshService
-import com.codexbar.android.core.network.gemini.GeminiApiService
-import com.codexbar.android.core.network.gemini.GeminiTokenRefreshService
+import com.codexbar.android.core.data.desktop.AndroidTailnetStatus
+import com.codexbar.android.core.data.desktop.DesktopClient
+import com.codexbar.android.core.data.desktop.TailnetGuard
+import com.codexbar.android.core.data.phone.ClaudeFetcher
+import com.codexbar.android.core.data.phone.CodexFetcher
+import com.codexbar.android.core.data.phone.CopilotFetcher
+import com.codexbar.android.core.data.phone.DeepSeekFetcher
+import com.codexbar.android.core.data.phone.ElevenLabsFetcher
+import com.codexbar.android.core.data.phone.GeminiFetcher
+import com.codexbar.android.core.data.phone.KimiFetcher
+import com.codexbar.android.core.data.phone.MiniMaxFetcher
+import com.codexbar.android.core.data.phone.MoonshotFetcher
+import com.codexbar.android.core.data.phone.OllamaFetcher
+import com.codexbar.android.core.data.phone.OpenCodeGoFetcher
+import com.codexbar.android.core.data.phone.OpenRouterFetcher
+import com.codexbar.android.core.data.phone.PoeFetcher
+import com.codexbar.android.core.data.phone.SyntheticFetcher
+import com.codexbar.android.core.data.phone.UsageFetcher
+import com.codexbar.android.core.data.phone.VeniceFetcher
+import com.codexbar.android.core.data.phone.ZaiFetcher
+import com.codexbar.android.core.network.HttpJson
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.serialization.json.Json
-import okhttp3.MediaType.Companion.toMediaType
+import dagger.multibindings.ElementsIntoSet
+import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
-import retrofit2.Retrofit
-import java.util.concurrent.TimeUnit
-import javax.inject.Qualifier
+import java.net.Proxy
+import java.time.Clock
+import java.time.Duration
 import javax.inject.Singleton
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class ClaudeClient
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class CodexClient
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class GeminiClient
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class ClaudeTokenClient
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class CodexTokenClient
-
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class GeminiTokenClient
 
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
-    @Provides
-    @Singleton
-    fun provideJson(): Json = Json {
-        ignoreUnknownKeys = true
-        coerceInputValues = true
-        isLenient = true
-    }
-
-    private fun baseOkHttpBuilder(): OkHttpClient.Builder {
-        val builder = OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .addInterceptor(RetryInterceptor())
-
-        if (BuildConfig.IS_DEBUG) {
-            val logging = HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.BODY
+    private fun clientBuilder(): OkHttpClient.Builder = OkHttpClient.Builder()
+        // A redirect could carry a key to another host. No API used here needs one.
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .addInterceptor { chain ->
+            chain.proceed(
+                chain.request().newBuilder()
+                    .header("User-Agent", "CodexBar-Android/${BuildConfig.VERSION_NAME}")
+                    .build()
+            )
+        }
+        .apply {
+            if (BuildConfig.DEBUG) {
+                // Method, URL and status only: headers and bodies hold tokens.
+                addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BASIC))
             }
-            builder.addInterceptor(logging)
         }
 
-        return builder
-    }
-
-    // --- Claude ---
-
     @Provides
     @Singleton
-    @ClaudeClient
-    fun provideClaudeOkHttpClient(): OkHttpClient = baseOkHttpBuilder().build()
-
-    @Provides
-    @Singleton
-    fun provideClaudeApiService(
-        @ClaudeClient client: OkHttpClient,
-        json: Json
-    ): ClaudeApiService {
-        return Retrofit.Builder()
-            .baseUrl(AiService.CLAUDE.baseUrl)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+    fun httpJson(clock: Clock): HttpJson {
+        val client = clientBuilder()
+            .connectTimeout(Duration.ofSeconds(15))
+            .readTimeout(Duration.ofSeconds(30))
+            .callTimeout(Duration.ofSeconds(45))
+            // The app as a whole may speak plain HTTP (to the tailnet), services never.
+            .connectionSpecs(listOf(ConnectionSpec.MODERN_TLS, ConnectionSpec.COMPATIBLE_TLS))
             .build()
-            .create(ClaudeApiService::class.java)
+        return HttpJson(client, clock)
     }
 
     @Provides
     @Singleton
-    @ClaudeTokenClient
-    fun provideClaudeTokenOkHttpClient(): OkHttpClient = baseOkHttpBuilder().build()
-
-    @Provides
-    @Singleton
-    fun provideClaudeTokenRefreshService(
-        @ClaudeTokenClient client: OkHttpClient,
-        json: Json
-    ): ClaudeTokenRefreshService {
-        return Retrofit.Builder()
-            .baseUrl(ClaudeTokenRefreshService.BASE_URL)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+    fun desktopClient(@ApplicationContext context: Context): DesktopClient {
+        val tailnet = AndroidTailnetStatus(context)
+        val client = clientBuilder()
+            .connectTimeout(Duration.ofSeconds(10))
+            // The computer answers after measuring, which it gives up on after 30 seconds.
+            .readTimeout(Duration.ofSeconds(45))
+            .callTimeout(Duration.ofSeconds(60))
+            .proxy(Proxy.NO_PROXY)
+            .addNetworkInterceptor(TailnetGuard(tailnet))
             .build()
-            .create(ClaudeTokenRefreshService::class.java)
+        return DesktopClient(client, tailnet)
     }
 
-    // --- Codex ---
-
+    /** One entry per [com.codexbar.android.core.domain.model.AiService]. */
     @Provides
-    @Singleton
-    @CodexClient
-    fun provideCodexOkHttpClient(): OkHttpClient = baseOkHttpBuilder().build()
-
-    @Provides
-    @Singleton
-    fun provideCodexApiService(
-        @CodexClient client: OkHttpClient,
-        json: Json
-    ): CodexApiService {
-        return Retrofit.Builder()
-            .baseUrl(AiService.CODEX.baseUrl)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(CodexApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    @CodexTokenClient
-    fun provideCodexTokenOkHttpClient(): OkHttpClient = baseOkHttpBuilder().build()
-
-    @Provides
-    @Singleton
-    fun provideCodexTokenRefreshService(
-        @CodexTokenClient client: OkHttpClient,
-        json: Json
-    ): CodexTokenRefreshService {
-        return Retrofit.Builder()
-            .baseUrl(CodexTokenRefreshService.BASE_URL)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(CodexTokenRefreshService::class.java)
-    }
-
-    // --- Gemini ---
-
-    @Provides
-    @Singleton
-    @GeminiClient
-    fun provideGeminiOkHttpClient(): OkHttpClient = baseOkHttpBuilder().build()
-
-    @Provides
-    @Singleton
-    fun provideGeminiApiService(
-        @GeminiClient client: OkHttpClient,
-        json: Json
-    ): GeminiApiService {
-        return Retrofit.Builder()
-            .baseUrl(AiService.GEMINI.baseUrl)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(GeminiApiService::class.java)
-    }
-
-    @Provides
-    @Singleton
-    @GeminiTokenClient
-    fun provideGeminiTokenOkHttpClient(): OkHttpClient = baseOkHttpBuilder().build()
-
-    @Provides
-    @Singleton
-    fun provideGeminiTokenRefreshService(
-        @GeminiTokenClient client: OkHttpClient,
-        json: Json
-    ): GeminiTokenRefreshService {
-        return Retrofit.Builder()
-            .baseUrl(GeminiTokenRefreshService.BASE_URL)
-            .client(client)
-            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(GeminiTokenRefreshService::class.java)
-    }
+    @ElementsIntoSet
+    fun usageFetchers(
+        claude: ClaudeFetcher,
+        codex: CodexFetcher,
+        gemini: GeminiFetcher,
+        copilot: CopilotFetcher,
+        openRouter: OpenRouterFetcher,
+        zai: ZaiFetcher,
+        kimi: KimiFetcher,
+        miniMax: MiniMaxFetcher,
+        openCodeGo: OpenCodeGoFetcher,
+        ollama: OllamaFetcher,
+        synthetic: SyntheticFetcher,
+        elevenLabs: ElevenLabsFetcher,
+        deepSeek: DeepSeekFetcher,
+        moonshot: MoonshotFetcher,
+        poe: PoeFetcher,
+        venice: VeniceFetcher
+    ): Set<UsageFetcher> = setOf(
+        claude, codex, gemini, copilot, openRouter, zai, kimi, miniMax,
+        openCodeGo, ollama, synthetic, elevenLabs, deepSeek, moonshot, poe, venice
+    )
 }

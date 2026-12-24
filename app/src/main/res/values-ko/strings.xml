@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="widget_description">AI 서비스 사용량을 한눈에 확인합니다</string>
+
+    <!-- Readings -->
+    <string name="percent_left">%1$s 남음</string>
+    <string name="value_unknown">—</string>
+    <string name="window_was_reset">초기화됨</string>
+    <string name="window_session">세션</string>
+    <string name="window_daily">일간</string>
+    <string name="window_weekly">주간</string>
+    <string name="window_monthly">월간</string>
+    <string name="window_credits">크레딧</string>
+    <string name="window_key_limit">키 한도</string>
+    <string name="window_premium_requests">프리미엄 요청</string>
+    <string name="window_routines">일일 루틴</string>
+    <string name="resets_in">%1$s 후 초기화</string>
+    <string name="duration_days_hours">%1$d일 %2$d시간</string>
+    <string name="duration_days">%1$d일</string>
+    <string name="duration_hours_minutes">%1$d시간 %2$d분</string>
+    <string name="duration_hours">%1$d시간</string>
+    <string name="duration_minutes">%1$d분</string>
+    <string name="updated_just_now">방금 갱신</string>
+    <string name="updated_minutes_ago">%1$d분 전 갱신</string>
+    <string name="updated_hours_ago">%1$d시간 전 갱신</string>
+    <string name="updated_days_ago">%1$d일 전 갱신</string>
+    <string name="updated_at">%1$s 갱신</string>
+    <string name="resets_at">%1$s 초기화</string>
+    <string name="amount_balance">잔액</string>
+    <string name="amount_extra_usage">추가 사용량</string>
+    <string name="amount_spend_month">이번 달 사용량</string>
+    <string name="amount_key_today">이 키, 오늘</string>
+    <string name="amount_key_month">이 키, 이번 달</string>
+    <string name="amount_estimate_today">오늘 예상 비용</string>
+    <string name="amount_estimate_30_days">최근 30일 예상 비용</string>
+    <string name="unit_credits">%1$s 크레딧</string>
+    <string name="unit_points">%1$s 포인트</string>
+
+    <!-- Errors -->
+    <string name="error_network">서비스에 연결할 수 없습니다</string>
+    <string name="error_sign_in">로그인이 만료됐습니다. 설정에서 다시 입력하세요.</string>
+    <string name="error_key_refused">서비스가 이 키를 거부했습니다</string>
+    <string name="error_shared_login_expired">액세스 토큰이 만료됐습니다. 컴퓨터와 함께 쓰는 로그인은 앱이 갱신하지 않습니다. 새 토큰을 붙여넣거나 컴퓨터에서 동기화하세요.</string>
+    <string name="error_missing_permission">이 키에는 사용량 조회 권한이 없습니다</string>
+    <string name="error_rate_limited">요청이 너무 많습니다. 잠시 후 다시 시도합니다.</string>
+    <string name="error_rate_limited_until">요청이 너무 많습니다. %1$s 이후 다시 시도합니다.</string>
+    <string name="error_server">서비스에 문제가 있습니다</string>
+    <string name="error_unexpected_response">예상하지 못한 응답입니다</string>
+    <string name="error_no_plan">이 계정에는 사용량을 알려주는 요금제가 없습니다</string>
+    <string name="error_gemini_ended">Google이 2026년 6월 개인 계정의 Gemini CLI 사용량 제공을 종료했습니다. 컴퓨터의 Antigravity를 동기화해 확인하세요.</string>
+    <string name="error_reported">컴퓨터의 CodexBar에서 문제가 발생했습니다</string>
+    <string name="error_storage">휴대폰의 보안 저장소를 쓸 수 없습니다. 휴대폰을 다시 시작해 보세요. 그래도 안 되면 설정에서 모든 로그인을 삭제한 뒤 다시 입력하세요.</string>
+    <string name="error_storage_full">휴대폰 저장 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.</string>
+    <string name="error_desktop_not_configured">연결된 컴퓨터가 없습니다</string>
+    <string name="error_desktop_unreachable">컴퓨터가 응답하지 않습니다. 잠자기 상태이거나 CodexBar의 HTTP 서버가 실행 중이 아닐 수 있습니다(설정 방법 참고).</string>
+    <string name="error_tailscale_off">휴대폰에서 Tailscale이 연결되어 있지 않습니다</string>
+    <string name="error_desktop_unauthorized">컴퓨터가 서버 토큰을 거부했습니다</string>
+    <string name="error_desktop_host_rejected">CodexBar가 이 호스트 이름을 거부했습니다. 컴퓨터의 Tailscale IP 주소를 사용하세요.</string>
+    <string name="error_desktop_not_found">이 주소에 사용량 정보가 없습니다. 컴퓨터의 CodexBar를 업데이트하고 포트를 확인하세요.</string>
+    <string name="error_desktop_wrong_address">tailnet에 있는 컴퓨터의 주소가 아닙니다. 컴퓨터의 Tailscale IP를 사용하세요.</string>
+    <string name="error_desktop_no_https">이 주소에서는 보안 연결을 할 수 없습니다. CodexBar 자체 서버라면 http://와 컴퓨터의 Tailscale IP를 사용하세요.</string>
+
+    <!-- Dashboard -->
+    <string name="action_settings">설정</string>
+    <string name="action_refresh">새로고침</string>
+    <string name="action_back">뒤로</string>
+    <string name="action_cancel">취소</string>
+    <string name="source_phone">이 휴대폰</string>
+    <string name="source_desktop">내 컴퓨터</string>
+    <string name="summary_title">한도에 가장 가까운 항목</string>
+    <string name="empty_phone_title">아직 서비스가 없습니다</string>
+    <string name="empty_phone_text">컴퓨터의 CodexBar가 이미 아는 정보를 모두 동기화하거나, 키나 로그인으로 서비스를 하나씩 추가하세요.</string>
+    <string name="empty_phone_action">설정하기</string>
+    <string name="empty_desktop_title">표시할 사용량이 없습니다</string>
+    <string name="empty_desktop_text">컴퓨터의 CodexBar가 응답했지만 켜져 있는 서비스가 없습니다.</string>
+    <string name="pace_legend">막대의 눈금은 초기화까지 남은 시간입니다. 막대가 눈금보다 길면 지금 속도로 초기화 때까지 쓸 수 있습니다.</string>
+    <string name="accounts_more">계정</string>
+    <string name="account_active">사용 중</string>
+    <string name="no_reading_yet">아직 정보가 없습니다</string>
+    <string name="no_limit_reported">보고된 한도가 없습니다</string>
+    <string name="stale_since">마지막으로 받은 정보를 표시합니다</string>
+
+    <!-- Settings -->
+    <string name="settings_title">설정</string>
+    <string name="section_source">사용량을 가져올 곳</string>
+    <string name="source_phone_text">아래에 저장한 로그인으로 휴대폰이 각 서비스에 직접 조회합니다.</string>
+    <string name="source_desktop_text">컴퓨터의 CodexBar가 조회한 결과를 Tailscale로 받아옵니다. 휴대폰에 서비스 로그인이 없어도 되고, CodexBar가 지원하는 모든 서비스를 볼 수 있습니다.</string>
+    <string name="desktop_connected_to">%1$s에 연결됨</string>
+    <string name="desktop_not_connected">아직 연결되지 않았습니다. 연결이 확인되면 전환됩니다.</string>
+    <string name="desktop_address">주소</string>
+    <string name="desktop_token">서버 토큰</string>
+    <string name="desktop_token_saved">비워 두면 저장된 토큰을 그대로 씁니다</string>
+    <string name="desktop_token_needed">저장된 주소와 다릅니다. 서버 토큰도 입력하세요.</string>
+    <string name="desktop_connect">확인하고 연결</string>
+    <string name="desktop_disconnect">연결 해제</string>
+    <plurals name="desktop_ok">
+        <item quantity="other">연결됐습니다. CodexBar %1$s, 서비스 %2$d개.</item>
+    </plurals>
+    <string name="desktop_help_title">컴퓨터 설정 방법</string>
+    <string name="desktop_help_steps" tools:ignore="TypographyDashes">1. 컴퓨터와 휴대폰에 Tailscale을 설치하고 같은 tailnet에 로그인합니다.\n2. Mac에서 CodexBar를 0.77 이상으로 업데이트하고 설정 › 고급 › HTTP 서버를 엽니다.\n3. 바인딩할 IPv4 주소에 Mac의 Tailscale IP(100.x.y.z)를 넣고, 포트는 8080으로 두고, 서버 토큰을 생성합니다.\n4. ‘이 Mac 외부에서 암호화되지 않은 HTTP 허용’과 서버를 켜고 적용을 누릅니다. 연결은 Tailscale이 암호화합니다.\n5. 주소와 토큰을 여기에 입력합니다.\n\nCodexBar를 켜기 전에 Tailscale이 연결되어 있어야 합니다. 재시동 후 서버 상태가 ‘실행 중’이 아니면 적용을 다시 누르세요.\n\nLinux이거나 앱 없이 쓸 때: CODEXBAR_DASHBOARD_TOKEN에 토큰을 넣고 codexbar serve --host &lt;Tailscale IP&gt; --allow-plain-http 를 실행합니다.</string>
+    <string name="address_malformed">올바른 주소가 아닙니다</string>
+    <string name="address_points_to_phone">휴대폰 자신을 가리키는 주소입니다. 컴퓨터의 Tailscale IP를 입력하세요.</string>
+    <string name="address_not_encrypted">암호화되지 않은 HTTP는 Tailscale 주소(100.64–100.127.x.y 또는 *.ts.net)에만 쓸 수 있습니다. 이 주소나 HTTPS를 사용하세요.</string>
+    <string name="section_services">휴대폰에 저장한 서비스</string>
+    <string name="services_unused_in_desktop_mode">컴퓨터에서 가져오는 동안에는 사용하지 않습니다. 저장된 로그인은 직접 삭제할 때까지 남아 있습니다.</string>
+    <string name="service_connected">연결됨</string>
+    <string name="service_not_connected">연결 안 됨</string>
+    <string name="service_save">확인하고 저장</string>
+    <string name="service_remove">삭제</string>
+    <string name="service_saved">저장했습니다. 정상 작동합니다.</string>
+    <string name="service_saved_unchecked">저장했지만 확인하지 못했습니다: %1$s</string>
+    <string name="service_open_key_page">키 발급</string>
+    <string name="field_api_key">API 키</string>
+    <string name="field_token">토큰</string>
+    <string name="field_refresh_token">리프레시 토큰</string>
+    <string name="field_optional">선택 사항</string>
+    <string name="field_region">지역</string>
+    <string name="region_global">글로벌</string>
+    <string name="region_china">중국</string>
+    <string name="field_show">보기</string>
+    <string name="field_hide">숨기기</string>
+    <string name="input_missing">필수 항목을 입력하세요</string>
+    <string name="input_json_unusable">이 JSON에서 로그인 정보를 찾지 못했습니다</string>
+    <string name="claude_help">Claude Code의 액세스 토큰이나 인증 정보 JSON 전체를 붙여넣으세요. 몇 시간 동안만 유효합니다. 계속 쓰려면 컴퓨터에서 동기화하세요.</string>
+    <string name="phone_only">이 로그인은 이 휴대폰에서만 사용</string>
+    <string name="phone_only_text">앱이 로그인을 직접 갱신합니다. 리프레시 토큰은 한 번만 쓸 수 있어서, 컴퓨터와 같은 로그인이면 둘 중 하나가 로그아웃됩니다.</string>
+    <string name="codex_help">~/.codex/auth.json 내용을 붙여넣으세요. 며칠 동안 유효합니다. 계속 쓰려면 휴대폰용으로 따로 로그인해 ~/.codex-phone/auth.json을 붙여넣고 ‘이 로그인은 이 휴대폰에서만 사용’을 켜세요: mkdir -p ~/.codex-phone &amp;&amp; CODEX_HOME=~/.codex-phone codex login</string>
+    <string name="codex_json_field">액세스 토큰 또는 auth.json</string>
+    <string name="claude_json_field">액세스 토큰 또는 인증 정보 JSON</string>
+    <string name="gemini_help">Code Assist Standard, Enterprise, Workspace 계정에서만 작동합니다. 개인 계정은 2026년 6월에 종료됐습니다. ~/.gemini/oauth_creds.json 내용과 Gemini CLI의 OAuth 클라이언트를 입력하세요.</string>
+    <string name="copilot_help">GitHub 토큰을 붙여넣으세요. GitHub CLI에 로그인되어 있으면 gh auth token으로 확인할 수 있습니다. GitHub이 공개한 기능이 아니라서 언제든 막힐 수 있습니다.</string>
+    <string name="ollama_help">직접 운영하는 서버가 아니라 Ollama 클라우드 요금제용입니다.</string>
+    <string name="kimi_help">Kimi Code 콘솔에서 발급한 키가 필요합니다. Moonshot 플랫폼 키는 쓸 수 없습니다.</string>
+    <string name="moonshot_help">Kimi 오픈 플랫폼의 잔액입니다. Kimi Code 키는 쓸 수 없습니다.</string>
+    <string name="elevenlabs_help">권한을 제한한 키에는 user_read 권한이 필요합니다.</string>
+    <string name="minimax_help">코딩 요금제나 토큰 요금제의 키가 필요합니다. 종량제 키로는 사용량을 볼 수 없습니다.</string>
+    <string name="venice_help">관리자 키는 정확한 잔액을 보여 줍니다. 추론 키도 쓸 수 있습니다.</string>
+    <string name="section_refresh">백그라운드 갱신</string>
+    <string name="refresh_interval">갱신 주기</string>
+    <string name="refresh_manual">수동</string>
+    <string name="refresh_minutes">%1$d분</string>
+    <string name="refresh_hours">%1$d시간</string>
+    <string name="refresh_note">정확한 시점은 Android가 정합니다. 앱을 열 때와 한도가 초기화된 직후에도 갱신합니다.</string>
+    <string name="refresh_manual_note">앱을 열거나 새로고침을 누를 때만 갱신합니다.</string>
+    <string name="battery_title">배터리 최적화</string>
+    <string name="battery_restricted">Android가 갱신을 늦출 수 있습니다. 제외하려면 누르세요.</string>
+    <string name="battery_exempt">최적화에서 제외됨</string>
+    <string name="section_notifications">알림</string>
+    <string name="notify_status">알림창에 사용량 표시</string>
+    <string name="notify_low">한도 임박</string>
+    <string name="notify_low_text" formatted="false">한도의 80%와 100%를 썼을 때 알림</string>
+    <string name="notify_reset">다시 사용 가능</string>
+    <string name="notify_reset_text">거의 다 쓴 한도가 초기화됐을 때 알림</string>
+    <string name="notify_permission">알림이 차단되어 있습니다. 허용하려면 누르세요.</string>
+    <string name="delete_all">모든 로그인 삭제</string>
+    <string name="delete_all_text">이 휴대폰에 저장된 모든 로그인과 컴퓨터 연결을 삭제합니다. 다른 설정은 유지됩니다.</string>
+    <string name="delete_all_confirm">삭제</string>
+    <string name="version">버전 %1$s</string>
+
+    <!-- Notifications -->
+    <string name="channel_status">사용량</string>
+    <string name="channel_status_description">서비스별로 남은 사용량을 표시합니다</string>
+    <string name="channel_alerts">한도 알림</string>
+    <string name="channel_alerts_description">한도가 얼마 남지 않았거나 다시 쓸 수 있을 때 알립니다</string>
+    <string name="alert_low_title">%1$s: %2$s</string>
+    <string name="alert_low_text">%1$s 한도가 얼마 남지 않았습니다</string>
+    <string name="alert_used_up_title">%1$s 한도를 모두 사용했습니다</string>
+    <string name="alert_available_title">%1$s 다시 사용 가능</string>
+    <string name="alert_available_text">%1$s 한도가 초기화됐습니다. %2$s</string>
+
+    <!-- Widget and tile -->
+    <string name="widget_loading">불러오는 중…</string>
+    <string name="widget_empty">앱을 열어 서비스를 추가하세요</string>
+    <string name="widget_refresh">새로고침</string>
+    <string name="widget_config_title">서비스 선택</string>
+    <string name="widget_config_all">모든 서비스</string>
+    <string name="widget_config_all_text">나중에 추가하는 서비스도 포함합니다</string>
+    <string name="widget_config_confirm">완료</string>
+    <string name="tile_setup">눌러서 설정하세요</string>
+    <string name="tile_no_data">아직 정보 없음</string>
+    <string name="preview_first_left" formatted="false">72% 남음</string>
+    <string name="preview_first_weekly_left" formatted="false">41% 남음</string>
+    <string name="preview_second_left" formatted="false">88% 남음</string>
+</resources>
